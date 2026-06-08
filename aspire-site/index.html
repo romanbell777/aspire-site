@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASPIRE</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #080808;
+    color: #e8e4dc;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    overflow: hidden;
+    position: relative;
+  }
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 256px;
+    opacity: 0.4;
+  }
+  .glow {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.025) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+    width: 100%;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .star {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards;
+    animation-delay: 0.1s;
+  }
+  .wordmark {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 15vw, 120px);
+    letter-spacing: 0.18em;
+    color: #f0ece4;
+    line-height: 1;
+    margin-bottom: 1.25rem;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards;
+    animation-delay: 0.25s;
+  }
+  .divider {
+    width: 32px;
+    height: 1px;
+    background: rgba(255,255,255,0.2);
+    margin: 0 auto 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards;
+    animation-delay: 0.4s;
+  }
+  .tagline {
+    font-size: 13px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(232,228,220,0.45);
+    margin-bottom: 3.5rem;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards;
+    animation-delay: 0.5s;
+  }
+  .form-wrap {
+    width: 100%;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards;
+    animation-delay: 0.65s;
+  }
+  .form-label {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(232,228,220,0.35);
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .input-row {
+    display: flex;
+    width: 100%;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .input-row:focus-within { border-color: rgba(255,255,255,0.3); }
+  .email-input {
+    flex: 1;
+    background: rgba(255,255,255,0.03);
+    border: none;
+    outline: none;
+    padding: 14px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    color: #e8e4dc;
+    letter-spacing: 0.02em;
+  }
+  .email-input::placeholder { color: rgba(232,228,220,0.25); }
+  .submit-btn {
+    background: #e8e4dc;
+    border: none;
+    padding: 14px 22px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #0a0a0a;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .submit-btn:hover { background: #ffffff; }
+  .submit-btn:active { background: #c8c4bc; }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .success-msg {
+    display: none;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: rgba(232,228,220,0.5);
+    margin-top: 1.2rem;
+    text-transform: uppercase;
+  }
+  .error-msg {
+    display: none;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: rgba(255,100,100,0.7);
+    margin-top: 1.2rem;
+  }
+  .bottom {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: rgba(232,228,220,0.18);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards;
+    animation-delay: 0.9s;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="glow"></div>
+<div class="container">
+  <svg class="star" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M22 2 L24.5 19.5 L42 22 L24.5 24.5 L22 42 L19.5 24.5 L2 22 L19.5 19.5 Z" fill="#e8e4dc"/>
+  </svg>
+  <div class="wordmark">ASPIRE</div>
+  <div class="divider"></div>
+  <div class="tagline">Meaning is made, not found.</div>
+  <div class="form-wrap">
+    <span class="form-label">Be the first to know</span>
+    <div class="input-row">
+      <input class="email-input" type="email" id="emailInput" placeholder="your@email.com" autocomplete="email" />
+      <button class="submit-btn" id="submitBtn" onclick="handleSubmit()">Notify me</button>
+    </div>
+    <div class="success-msg" id="successMsg">You're on the list. Stay ready.</div>
+    <div class="error-msg" id="errorMsg">Something went wrong. Try again.</div>
+  </div>
+</div>
+<div class="bottom">aspire-brand.com</div>
+<script>
+async function handleSubmit() {
+  const input = document.getElementById('emailInput');
+  const btn = document.getElementById('submitBtn');
+  const success = document.getElementById('successMsg');
+  const error = document.getElementById('errorMsg');
+  const email = input.value.trim();
+
+  if (!email || !email.includes('@')) {
+    input.focus();
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '...';
+  error.style.display = 'none';
+
+  try {
+    const res = await fetch('https://a.klaviyo.com/client/subscriptions/?company_id=SGDqUa', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'revision': '2023-12-15'
+      },
+      body: JSON.stringify({
+        data: {
+          type: 'subscription',
+          attributes: {
+            profile: {
+              data: {
+                type: 'profile',
+                attributes: { email: email }
+              }
+            }
+          },
+          relationships: {
+            list: {
+              data: {
+                type: 'list',
+                id: 'RwwPVX'
+              }
+            }
+          }
+        }
+      })
+    });
+
+    if (res.ok || res.status === 202) {
+      input.parentElement.style.opacity = '0.3';
+      input.parentElement.style.pointerEvents = 'none';
+      success.style.display = 'block';
+    } else {
+      throw new Error('bad response');
+    }
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = 'Notify me';
+    error.style.display = 'block';
+  }
+}
+
+document.getElementById('emailInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleSubmit();
+});
+</script>
+</body>
+</html>
